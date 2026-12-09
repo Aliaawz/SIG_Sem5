@@ -1,0 +1,128 @@
+name: Autotag and Release Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - android-maplibre
+  workflow_dispatch:
+    inputs:
+      version_bump:
+        description: "Version bump type (patch, minor, major)"
+        required: false
+        default: "patch"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Auto Tag, Build & Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Determine Next Semantic Tag
+        id: tagger
+        run: |
+          git fetch --tags --force
+          LATEST_TAG=$(git tag -l "v*" | sort -V | tail -n 1 || true)
+
+          if [ -z "$LATEST_TAG" ]; then
+            NEW_TAG="v1.0.0"
+          else
+            VERSION_NO_V=${LATEST_TAG#v}
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION_NO_V"
+            LAST_COMMIT_MSG=$(git log -1 --pretty=%B)
+            BUMP="${{ github.event.inputs.version_bump }}"
+
+            if [[ "$LAST_COMMIT_MSG" =~ (BREAKING|breaking) ]] || [ "$BUMP" == "major" ]; then
+              MAJOR=$((MAJOR + 1))
+              MINOR=0
+              PATCH=0
+            elif [[ "$LAST_COMMIT_MSG" =~ (feat|feature) ]] || [ "$BUMP" == "minor" ]; then
+              MINOR=$((MINOR + 1))
+              PATCH=0
+            else
+              PATCH=$((PATCH + 1))
+            fi
+            NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
+          fi
+
+          echo "tag=$NEW_TAG" >> "$GITHUB_OUTPUT"
+          echo "VERSION_TAG=$NEW_TAG" >> "$GITHUB_ENV"
+          echo "Next tag: $NEW_TAG"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Prepare Release Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+            echo "KEYSTORE_PASSWORD=${ANDROID_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=${ANDROID_KEY_ALIAS}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${ANDROID_KEY_PASSWORD}" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -v -keystore app/release.keystore -storetype PKCS12 \
+              -keyalg RSA -keysize 2048 -validity 10000 -alias bosschamap \
+              -storepass bosschamap123 -keypass bosschamap123 \
+              -dname "CN=BosschaMap, OU=SIG, O=ULBI, L=Bandung, C=ID"
+            echo "KEYSTORE_PASSWORD=bosschamap123" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=bosschamap" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=bosschamap123" >> "$GITHUB_ENV"
+          fi
+          echo "KEYSTORE_PATH=release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build Release APK
+        run: gradle assembleRelease --stacktrace
+
+      - name: Prepare Release Artifacts
+        run: |
+          mkdir -p release-artifacts
+          APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ ! -f "$APK_FILE" ]; then
+            echo "Error: Release APK not found!"
+            exit 1
+          fi
+          cp "$APK_FILE" "release-artifacts/bosschamap-${VERSION_TAG}.apk"
+          cp "$APK_FILE" "release-artifacts/bosschamap.apk"
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bosschamap-apk-${{ steps.tagger.outputs.tag }}
+          path: release-artifacts/*.apk
+          if-no-files-found: error
+
+      - name: Push Git Tag and Create Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ steps.tagger.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG_NAME" -m "Release $TAG_NAME"
+          git push origin "$TAG_NAME"
+
+          gh release create "$TAG_NAME" release-artifacts/*.apk \
+            --title "BosschaMap $TAG_NAME" \
+            --generate-notes

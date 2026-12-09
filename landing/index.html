@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BosschaMap — Aplikasi Peta Android MapLibre</title>
+  <meta name="description" content="Aplikasi Android MapLibre Native untuk menampilkan Vector Map Tile (.pbf) dan Raster Tile (.png) Observatorium Bosscha, Lembang.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="modulepreload" href="main.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.40/api.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.40/storage.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.40/element.min.js">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#" class="brand">BosschaMap</a>
+      <div class="nav-links">
+        <a href="#fitur">Fitur</a>
+        <a href="#download">Download APK</a>
+        <a href="https://aliaawz.github.io/SIG_Sem5/" target="_blank" rel="noopener">VMT Web</a>
+        <a href="https://github.com/Aliaawz/SIG_Sem5/tree/android-maplibre" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <p class="badge">Kotlin · MapLibre Native Android · CrootJS</p>
+    <h1>Peta Vector &amp; Raster Bosscha di Genggaman</h1>
+    <p class="sub">
+      BosschaMap adalah aplikasi Android berbasis MapLibre Native SDK yang memuat Vector Map Tile
+      (<code>.pbf</code>) dan Raster Map Tile (<code>.png</code>) level zoom 14–17 langsung dari server GitHub Pages.
+    </p>
+    <div class="actions">
+      <a href="https://github.com/Aliaawz/SIG_Sem5/releases/latest/download/bosschamap.apk" class="btn primary">Download APK</a>
+      <a href="https://github.com/Aliaawz/SIG_Sem5/releases" class="btn ghost" target="_blank" rel="noopener">Lihat Semua Release</a>
+    </div>
+    <p id="dl-version" class="meta">Memeriksa versi rilis terbaru...</p>
+  </header>
+
+  <main class="container">
+    <section id="fitur" class="grid">
+      <article class="card">
+        <h2>MapLibre Native Android</h2>
+        <p>Menggunakan <code>org.maplibre.gl:android-sdk</code> dengan perpindahan cepat zoom Z14–Z17 dan toggle mode Vector / Raster.</p>
+      </article>
+      <article class="card">
+        <h2>Piramid Tile Bosscha (z14–z17)</h2>
+        <p>Terhubung langsung ke endpoint GitHub Pages <code>aliaawz.github.io/SIG_Sem5/tiles/</code> untuk layer landuse, jalan, bangunan, dan POI.</p>
+      </article>
+      <article class="card">
+        <h2>Auto-Tag &amp; Release APK</h2>
+        <p>Setiap <code>git push</code> memicu GitHub Actions untuk menaikkan tag semver otomatis, build release APK, dan publish ke GitHub Releases.</p>
+      </article>
+    </section>
+
+    <section id="download" class="download-box">
+      <div>
+        <h2>Unduh BosschaMap APK</h2>
+        <p id="dl-apk-info" class="meta">Direct install APK Android (minSdk 24 / Android 7.0+)</p>
+      </div>
+      <a href="https://github.com/Aliaawz/SIG_Sem5/releases/latest/download/bosschamap.apk" class="btn primary">Download bosschamap.apk</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>BosschaMap · Tugas Minggu 4 SIG Semester 5 · <a href="https://github.com/Aliaawz/SIG_Sem5" target="_blank" rel="noopener">Aliaawz/SIG_Sem5</a></p>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
