@@ -1,0 +1,52 @@
+{
+  "tilejson": "3.0.0",
+  "name": "Bosscha Lembang Vector Map Tiles",
+  "description": "Piramid Vector Map Tile (.pbf) dan Raster Tile (.png) area Observatorium Bosscha, Lembang",
+  "version": "1.0.0",
+  "scheme": "xyz",
+  "tiles": [
+    "https://aliaawz.github.io/SIG_Sem5/tiles/vector/{z}/{x}/{y}.pbf"
+  ],
+  "raster_tiles": [
+    "https://aliaawz.github.io/SIG_Sem5/tiles/raster/{z}/{x}/{y}.png"
+  ],
+  "minzoom": 14,
+  "maxzoom": 17,
+  "bounds": [
+    107.611083984375,
+    -6.828261348825109,
+    107.6220703125,
+    -6.817352822622136
+  ],
+  "center": [
+    107.616577,
+    -6.822807,
+    16
+  ],
+  "vector_layers": [
+    {
+      "id": "landuse",
+      "description": "Area lahan, taman, dan perairan",
+      "minzoom": 14,
+      "maxzoom": 17
+    },
+    {
+      "id": "buildings",
+      "description": "Bangunan kampus/kawasan observatorium dan permukiman",
+      "minzoom": 14,
+      "maxzoom": 17
+    },
+    {
+      "id": "roads",
+      "description": "Jaringan jalan dan jalur",
+      "minzoom": 14,
+      "maxzoom": 17
+    },
+    {
+      "id": "poi",
+      "description": "Titik lokasi penting (POI)",
+      "minzoom": 14,
+      "maxzoom": 17
+    }
+  ]
+}

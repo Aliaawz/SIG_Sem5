@@ -1,0 +1,14 @@
+{
+  "name": "sig-sem5-vmt",
+  "version": "1.0.0",
+  "description": "Bosscha Lembang Vector & Raster Map Tile Pyramid (z14-z17) for GitHub Pages",
+  "scripts": {
+    "generate:vector": "node scripts/generate-vector-tiles.js",
+    "generate:raster": "python scripts/generate-raster-tiles.py",
+    "generate:tiles": "npm run generate:vector && npm run generate:raster"
+  },
+  "dependencies": {
+    "geojson-vt": "^3.2.1",
+    "vt-pbf": "^3.1.3"
+  }
+}
